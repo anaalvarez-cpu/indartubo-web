@@ -8,12 +8,10 @@ foto_redes: hierros-te
 
   <!-- 1. HERO -->
   <section class="hero">
-    <!-- Foto del hero: cuando llegue, reemplazar el div.foto-pendiente por:
-         <img src="img/hero/hero-1600.webp" srcset="img/hero/hero-800.webp 800w, img/hero/hero-1600.webp 1600w"
-              sizes="100vw" width="1600" height="900" alt="..." fetchpriority="high">
-         y sumar la clase hero__fondo--con-foto al contenedor (oscurece la foto para que el texto se lea). -->
-    <div class="hero__fondo">
-      <div class="foto-pendiente foto-pendiente--oscura" aria-hidden="true"><span>Foto: hero (alta resolución)</span></div>
+    <!-- Foto del hero: PRUEBA (30/11/2026) con caños cuadrados del depósito, solo para ver cómo queda.
+         Reemplazar por la foto del hero que mande el cliente (home-hero en referencias/fotos-cloudinary.md). -->
+    <div class="hero__fondo hero__fondo--con-foto">
+      <img {{ foto canos-cuadrados 800,1600 }} sizes="100vw" width="1600" height="1067" alt="" fetchpriority="high">
     </div>
     <div class="contenedor hero__grilla">
       <div class="hero__texto">
