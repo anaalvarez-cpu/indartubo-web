@@ -1,47 +1,47 @@
 <!-- ÚNICO formulario de la página. Destino: form_endpoint en fuente/config.json.
-     Para sumar un campo (ej. "Tipo de comprador"), agregar otro bloque .campo:
-     el envío toma automáticamente todos los campos que tengan name. -->
+     Orden (brief de SOL, 30/11/2026): primero "¿Para qué lo necesitás?" (le sirve a ventas para
+     saber a quién llamar primero), después nombre, WhatsApp, qué necesita y mail opcional.
+     Para sumar un campo, agregar otro bloque .campo: el envío toma todos los campos con name.
+     El producto va oculto: lo pone la cabecera de cada página ("producto:"); en la home va vacío. -->
 <form class="formulario" id="formulario-presupuesto" action="{{ form_endpoint }}" method="post" novalidate tabindex="-1" aria-labelledby="presupuesto-titulo">
   <h2 class="formulario__titulo" id="presupuesto-titulo">Presupuestamos en el acto</h2>
-  <p class="formulario__bajada">Dejanos tus datos y te respondemos a la brevedad, por mail o teléfono.</p>
-  <p class="formulario__nota"><span aria-hidden="true">*</span> Campos obligatorios</p>
+  <p class="formulario__bajada">Te respondemos por WhatsApp o teléfono.</p>
   <div class="formulario__campos">
+    <fieldset class="campo campo--ancho tipo" aria-describedby="f-tipo-error">
+      <legend>¿Para qué lo necesitás?</legend>
+      <div class="tipo__opciones">
+        <label class="tipo__opcion"><input type="radio" name="tipo_cliente" value="Para trabajar" required><span class="tipo__caja"><strong>Para trabajar</strong> <span>Herrería, construcción, empresa o reventa</span></span></label>
+        <label class="tipo__opcion"><input type="radio" name="tipo_cliente" value="Para un proyecto"><span class="tipo__caja"><strong>Para un proyecto</strong> <span>Techo, reja o portón</span></span></label>
+      </div>
+      <p class="campo__error" id="f-tipo-error" hidden></p>
+    </fieldset>
     <div class="campo">
-      <label for="f-nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
+      <label for="f-nombre">Nombre</label>
       <input id="f-nombre" name="nombre" type="text" autocomplete="name" required maxlength="100" aria-describedby="f-nombre-error">
       <p class="campo__error" id="f-nombre-error" hidden></p>
     </div>
     <div class="campo">
-      <label for="f-email">Mail <span class="obligatorio" aria-hidden="true">*</span></label>
-      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="150" aria-describedby="f-email-error">
-      <p class="campo__error" id="f-email-error" hidden></p>
-    </div>
-    <div class="campo">
-      <label for="f-telefono">Teléfono <span class="obligatorio" aria-hidden="true">*</span></label>
+      <label for="f-telefono">WhatsApp o teléfono</label>
       <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" aria-describedby="f-telefono-error">
       <p class="campo__error" id="f-telefono-error" hidden></p>
     </div>
-    <div class="campo">
-      <label for="f-producto">Producto <span class="opcional">(opcional)</span></label>
-      <select id="f-producto" name="producto">
-        <option value="">Elegí un producto</option>
-        <option>Hierros</option>
-        <option>Caños</option>
-        <option>Tubos</option>
-        <option>Perfiles</option>
-        <option>Chapas</option>
-        <option>Chapas para techos</option>
-      </select>
+    <div class="campo campo--ancho">
+      <label for="f-consulta">¿Qué necesitás?</label>
+      <textarea id="f-consulta" name="consulta" rows="2" required maxlength="2000" placeholder="{{ ejemplo_consulta }}" data-ejemplo-trabajo="{{ ejemplo_consulta }}" data-ejemplo-proyecto="{{ ejemplo_proyecto }}" aria-describedby="f-consulta-error"></textarea>
+      <p class="campo__error" id="f-consulta-error" hidden></p>
     </div>
     <div class="campo campo--ancho">
-      <label for="f-consulta">Consulta <span class="opcional">(opcional)</span></label>
-      <textarea id="f-consulta" name="consulta" rows="3" maxlength="2000" placeholder="{{ ejemplo_consulta }}"></textarea>
+      <label for="f-email">Mail <span class="opcional">(opcional)</span></label>
+      <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="150" aria-describedby="f-email-error">
+      <p class="campo__error" id="f-email-error" hidden></p>
     </div>
+    <input type="hidden" name="producto" value="{{ producto }}">
     <div class="campo-trampa" aria-hidden="true">
       <label for="f-web">No completar este campo</label>
       <input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off">
     </div>
   </div>
-  <button type="submit" class="boton boton--grande boton--ancho">Solicitar presupuesto</button>
+  <button type="submit" class="boton boton--grande boton--ancho">Pedir presupuesto</button>
+  <p class="formulario__pie">Te respondemos en el día hábil.</p>
   <div class="formulario__estado" role="status" aria-live="polite" hidden></div>
 </form>

@@ -22,8 +22,9 @@ Sintaxis dentro de páginas y piezas:
 Cabecera de cada página (entre líneas ---):
   titulo, descripcion, ruta (ej. /hierros), plantilla (por defecto: base),
   sitemap (si/no, por defecto si) y cualquier otro dato que use la plantilla.
-  producto: Hierros   → esa opción queda seleccionada en el formulario.
-  ejemplo_consulta: … → reemplaza el ejemplo del campo Consulta (default en config.json).
+  producto: Hierros   → viaja oculto en el formulario (y en el evento del dataLayer).
+  ejemplo_consulta: … → ejemplo del campo "¿Qué necesitás?" (default en config.json).
+  ejemplo_proyecto: … → ejemplo que se muestra si eligen "Para un proyecto".
 
 Versión de prueba (--preview), para el servicio indartubo-preview:
   noindex en todas las páginas (meta + encabezado X-Robots-Tag en su nginx), robots.txt
@@ -193,23 +194,23 @@ def meta_extra(cab: dict, datos: dict, sitio_url: str, origen: str) -> str:
     return "\n".join(lineas)
 
 
+# Valores válidos de "producto:" en la cabecera (viajan ocultos en el formulario y en el dataLayer).
+PRODUCTOS = ("Hierros", "Caños", "Tubos", "Perfiles", "Chapas", "Chapas para techos")
+
 RE_OTRO = re.compile(r"[ \t]*<!-- otro:(\S+) -->(.*?)<!-- /otro -->\n?", re.S)
 
 
 def ajustes_por_pagina(html: str, cab: dict, origen: str) -> str:
     """Retoques que dependen de la página (funcionan sin JS en el navegador):
-    - cabecera 'producto: X' → esa opción queda seleccionada en el formulario;
+    - cabecera 'producto: X' → se verifica que sea un producto válido (va oculto en el formulario);
     - links del menú a la página actual → aria-current="page";
     - bloques <!-- otro:/ruta --> ... <!-- /otro --> → se quita el de la página actual;
     - sin formulario en la página: href="#presupuesto" pasa a "/#presupuesto".
     """
     ruta = cab["ruta"]
     producto = cab.get("producto")
-    if producto:
-        opcion = f"<option>{producto}</option>"
-        if opcion not in html:
-            raise ErrorArmado(f"{origen}: el producto '{producto}' no está entre las opciones del formulario")
-        html = html.replace(opcion, f"<option selected>{producto}</option>", 1)
+    if producto and producto not in PRODUCTOS:
+        raise ErrorArmado(f"{origen}: producto '{producto}' desconocido (opciones: {', '.join(PRODUCTOS)})")
     if ruta != "/":
         html = html.replace(f'<a href="{ruta}">', f'<a href="{ruta}" aria-current="page">')
     if "<form" not in html:  # página sin formulario (ej. 404): los "presupuesto" van al de la home

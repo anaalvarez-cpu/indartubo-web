@@ -17,8 +17,21 @@ foto_redes: hierros-te
     </div>
     <div class="contenedor hero__grilla">
       <div class="hero__texto">
-        <h1><span class="linea">Hierros, caños y chapas</span> <span class="linea">con entrega en 48&nbsp;hs</span></h1>
-        <p class="hero__bajada">El mayor stock del mercado, con entrega en Capital y GBA.</p>
+        <h1 id="hero-titulo"><span class="linea">Hierros, caños y chapas</span> <span class="linea">con entrega en 48&nbsp;hs</span></h1>
+        <!-- Título según la campaña de Google Ads (brief de SOL): el HTML trae la versión general
+             (la que ve Google); con ?para=profesionales o ?para=proyectos en la URL se cambia
+             antes de que se pinte la página. Cualquier otro valor deja la general. -->
+        <script>
+          (function () {
+            var t = {
+              profesionales: ['Hierros, caños y perfiles para tu trabajo,', 'con entrega en obra en 48&nbsp;hs'],
+              proyectos: ['Todo para tu techo, reja o portón,', 'con entrega en 48&nbsp;hs']
+            }[new URLSearchParams(location.search).get('para')];
+            if (t) document.getElementById('hero-titulo').innerHTML =
+              '<span class="linea">' + t[0] + '</span> <span class="linea">' + t[1] + '</span>';
+          })();
+        </script>
+        <p class="hero__bajada">Para profesionales y particulares. El mayor stock del mercado, con entrega en Capital y GBA.</p>
         <p class="hero__extra"><a class="hero__link" href="#productos">Ver productos <span aria-hidden="true">→</span></a></p>
       </div>
       <!-- Formulario: único de la página. "Pedí tu presupuesto" y "Hacer una consulta" llevan acá
@@ -31,6 +44,39 @@ foto_redes: hierros-te
 
   <!-- 2. DIFERENCIALES -->
   {{> diferenciales }}
+
+  <!-- 2b. PROFESIONALES Y PARTICULARES (brief de SOL): profesional primero y más destacado.
+       Los botones bajan al formulario y dejan elegida la opción de "¿Para qué lo necesitás?". -->
+  <section class="seccion publicos" aria-labelledby="publicos-titulo">
+    <div class="contenedor">
+      <h2 id="publicos-titulo" class="publicos__titulo">Trabajamos con profesionales y particulares</h2>
+      <p class="seccion__bajada publicos__bajada">Hace 50 años que abastecemos a herreros y constructores, y también a quien necesita material para su casa. A cada uno lo atendemos como necesita.</p>
+      <div class="publicos__grilla">
+        <div class="publico publico--profesional">
+          <h3>Si sos profesional</h3>
+          <p>Herreros, constructores, talleres, industrias y revendedores.</p>
+          <ul class="lista-check">
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Todas las medidas en stock, sin esperar</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Precio por cantidad</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Entrega en obra o en tu taller en 48&nbsp;hs</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Atención directa por WhatsApp</li>
+          </ul>
+          <a class="boton" href="#presupuesto" data-tipo="Para trabajar">Pedir precio</a>
+        </div>
+        <div class="publico">
+          <h3>Si tenés un proyecto</h3>
+          <p>Un techo, una reja, un portón o una estructura, lo hagas vos o tu herrero.</p>
+          <ul class="lista-check">
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Te ayudamos a elegir la medida justa</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vení al showroom a ver el material</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagás con tarjeta</li>
+          <li><svg class="lista-check__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Te lo llevamos a tu casa</li>
+          </ul>
+          <a class="boton boton--secundario" href="#presupuesto" data-tipo="Para un proyecto">Pedir asesoramiento</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- 3. PRODUCTOS -->
   <section class="seccion seccion--gris" id="productos" aria-labelledby="productos-titulo">
@@ -105,13 +151,42 @@ foto_redes: hierros-te
   </section>
 
 
+  <!-- 3b. RESEÑAS: reseñas reales de Google (5 estrellas), copiadas tal cual (pasadas por SOL, 30/11/2026).
+       Sin datos estructurados de reseñas: Google no los muestra para reseñas propias del sitio. -->
+  <section class="seccion" id="resenas" aria-labelledby="resenas-titulo">
+    <div class="contenedor">
+      <h2 id="resenas-titulo" class="resenas__titulo">Lo que dicen nuestros clientes</h2>
+      <ul class="resenas">
+        <li class="resena">
+          <p class="resena__estrellas" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+          <blockquote><p>La atención excelente, el personal super atento y siempre dispuestos a resolver tus dudas! Como dueño de una empresa eso es una gran satisfacción. Con respecto a los precios son los mejores del mercado! Para mi Indartubo no tiene competencia.</p></blockquote>
+          <p class="resena__autor">Carlos Vivas <span>Reseña en Google</span></p>
+        </li>
+        <li class="resena">
+          <p class="resena__estrellas" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+          <blockquote><p>La atención es excelente, me cortaron todos los caños que necesitaba en menos de 5 minutos, me hicieron factura A sin problemas y los caños son de excelente calidad […]. Los precios de primera.</p></blockquote>
+          <p class="resena__autor">Marco Pallares <span>Reseña en Google</span></p>
+        </li>
+        <li class="resena">
+          <p class="resena__estrellas" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+          <blockquote><p>Exelente, lo que busques en hierro, ellos lo tiene, y al mejor precio.</p></blockquote>
+          <p class="resena__autor">Ramón Salinas <span>Reseña en Google</span></p>
+        </li>
+        <li class="resena">
+          <p class="resena__estrellas" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+          <blockquote><p>Encontras todo lo que necesitas, te pasan presupuesto, muy atentos.</p></blockquote>
+          <p class="resena__autor">Patricia Veron <span>Reseña en Google</span></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 4. QUIÉNES SOMOS -->
-  <section class="seccion" id="nosotros" aria-labelledby="nosotros-titulo">
+  <section class="seccion seccion--gris" id="nosotros" aria-labelledby="nosotros-titulo">
     <div class="contenedor nosotros__grilla">
       <div>
         <h2 id="nosotros-titulo">¿Quiénes somos?</h2>
-        <p>Somos una empresa siderometalúrgica con <strong>50 años</strong> de presencia en el mercado, reconocida por su <strong>trayectoria, calidad y servicio</strong>.</p>
-        <p>Brindamos la mejor solución del mercado con foco en el cliente: atención personalizada, la mayor variedad de stock, entrega en 48 hs y facilidades de financiación.</p>
+        <p>Somos una empresa siderometalúrgica con <strong>50 años</strong> en el mercado. Trabajamos con <strong>profesionales y particulares</strong>, con atención personalizada, la mayor variedad de stock, entrega en 48&nbsp;hs y facilidades de financiación.</p>
         <p>En nuestro showroom tenés un muestrario de las medidas en stock para definir y simplificar tu compra.</p>
       </div>
       <!-- Collage: fotos reales superpuestas + bloque amarillo detrás + dato destacado.
@@ -122,7 +197,7 @@ foto_redes: hierros-te
         <img class="collage__foto collage__foto--b" {{ foto empresa-autoelevador 340,680 }} sizes="(min-width: 1024px) 290px, (min-width: 640px) 44vw, 50vw" width="340" height="225" loading="lazy" alt="Autoelevador moviendo una pila de chapas en el depósito">
         <img class="collage__foto collage__foto--c" {{ foto empresa-frente 340,680 }} sizes="(min-width: 1024px) 250px, (min-width: 640px) 38vw, 50vw" width="340" height="225" loading="lazy" alt="Frente del edificio de Indartubo en San Justo, con acceso para camiones">
         <p class="collage__dato">
-          <strong class="collage__numero" data-contar-hasta="50" aria-hidden="true">50</strong>
+          <strong class="collage__numero" aria-hidden="true">50</strong>
           <span class="collage__leyenda" aria-hidden="true">años de trayectoria</span>
           <span class="solo-lectores">50 años de trayectoria</span>
         </p>
@@ -131,7 +206,7 @@ foto_redes: hierros-te
   </section>
 
   <!-- 5. DÓNDE ESTAMOS -->
-  <section class="seccion seccion--gris ubicacion" id="ubicacion" aria-labelledby="ubicacion-titulo">
+  <section class="seccion ubicacion" id="ubicacion" aria-labelledby="ubicacion-titulo">
     <div class="contenedor ubicacion__grilla">
       <div>
         <h2 id="ubicacion-titulo">¿Dónde estamos?</h2>

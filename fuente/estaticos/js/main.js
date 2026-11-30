@@ -55,7 +55,7 @@
   if (!reducirMovimiento && 'IntersectionObserver' in window) {
     var SELECTOR = '.seccion h2, .seccion__bajada, .tarjeta, .nosotros__grilla > div:first-child, ' +
       '.collage__foto, .collage__dato, .ubicacion__grilla > div:first-child, .diferenciales__lista li, ' +
-      '.variedad, .ficha__bloque, .otros > li';
+      '.variedad, .ficha__bloque, .otros > li, .publico, .resena';
     var pendientes = [];
 
     var revelar = function (el) {
@@ -104,55 +104,48 @@
     window.addEventListener('resize', alScrollear);
   }
 
-  // ---------------------------------------------------------------------------
-  // Números que cuentan hacia arriba al entrar en pantalla (ej. "50 años").
-  // El HTML ya trae el número final: sin JS o con movimiento reducido se ve tal cual.
-  // El ancho del número está reservado en CSS (min-width + tabular-nums): no corre nada.
-  // ---------------------------------------------------------------------------
-  if (!reducirMovimiento && 'IntersectionObserver' in window) {
-    var observadorNumeros = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target, fin = parseInt(el.getAttribute('data-contar-hasta'), 10), inicio = null;
-        observadorNumeros.unobserve(el);
-        function paso(t) {
-          if (inicio === null) inicio = t;
-          var avance = Math.min(1, (t - inicio) / 1400);
-          el.textContent = Math.round(fin * (1 - Math.pow(1 - avance, 3)));
-          if (avance < 1) requestAnimationFrame(paso);
-        }
-        requestAnimationFrame(paso);
-      });
-    }, { threshold: 0.6 });
-    document.querySelectorAll('[data-contar-hasta]').forEach(function (el) {
-      if (el.getBoundingClientRect().top < window.innerHeight) return; // ya visible: queda el número final
-      el.textContent = '0';
-      observadorNumeros.observe(el);
-    });
-  }
-
   var form = document.getElementById('formulario-presupuesto');
   if (!form) return;
 
-  var selectProducto = form.querySelector('[name="producto"]');
+  var campoProducto = form.elements.producto; // oculto: lo define cada página
   var boton = form.querySelector('[type="submit"]');
   var estado = form.querySelector('.formulario__estado');
   var textoBoton = boton.textContent;
   var TIEMPO_MAXIMO = 20000; // ms
+  var radiosTipo = form.querySelectorAll('[name="tipo_cliente"]');
+  var consulta = form.querySelector('[name="consulta"]');
 
   // ---------------------------------------------------------------------------
-  // Botones "Cotizar [producto]": preseleccionan el producto y bajan al formulario
-  // (el scroll lo hace el propio link #presupuesto, con scroll suave por CSS).
+  // "¿Para qué lo necesitás?": el ejemplo del campo "¿Qué necesitás?" cambia según la
+  // opción (trabajo → pedido con medidas; proyecto → "quiero techar un quincho…").
   // ---------------------------------------------------------------------------
-  document.querySelectorAll('[data-producto]').forEach(function (link) {
+  function actualizarEjemplo() {
+    var elegido = form.querySelector('[name="tipo_cliente"]:checked');
+    if (!consulta || !elegido) return;
+    var ej = elegido.value === 'Para un proyecto' ? consulta.getAttribute('data-ejemplo-proyecto')
+                                                   : consulta.getAttribute('data-ejemplo-trabajo');
+    if (ej) consulta.setAttribute('placeholder', ej);
+  }
+  radiosTipo.forEach(function (r) {
+    r.addEventListener('change', function () {
+      actualizarEjemplo();
+      validarTipo();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Botones "Pedir precio" / "Pedir asesoramiento" (data-tipo): bajan al formulario
+  // (el scroll lo hace el propio link #presupuesto) y dejan elegida la opción.
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll('[data-tipo]').forEach(function (link) {
     link.addEventListener('click', function () {
-      var producto = link.getAttribute('data-producto');
-      if (selectProducto && producto) {
-        selectProducto.value = producto;
-        var campo = selectProducto.closest('.campo');
-        campo.classList.add('campo--resaltado');
-        setTimeout(function () { campo.classList.remove('campo--resaltado'); }, 1800);
-      }
+      var valor = link.getAttribute('data-tipo');
+      radiosTipo.forEach(function (r) { r.checked = (r.value === valor); });
+      actualizarEjemplo();
+      validarTipo();
+      var campo = form.querySelector('.tipo');
+      campo.classList.add('campo--resaltado');
+      setTimeout(function () { campo.classList.remove('campo--resaltado'); }, 1800);
       // Foco en el formulario sin abrir el teclado del celular.
       setTimeout(function () { form.focus({ preventScroll: true }); }, 400);
     });
@@ -163,7 +156,6 @@
   // agrega "Consulta por: [variedad]" al campo Consulta SIN borrar lo ya escrito.
   // Si ya hay una línea "Consulta por: …" al principio, se suma la variedad a esa línea.
   // ---------------------------------------------------------------------------
-  var consulta = form.querySelector('[name="consulta"]');
   document.querySelectorAll('[data-variedad]').forEach(function (link) {
     link.addEventListener('click', function () {
       if (!consulta) return;
@@ -189,15 +181,26 @@
   // ---------------------------------------------------------------------------
   var reglas = {
     nombre: function (v) { return v.trim().length >= 2 || 'Escribí tu nombre.'; },
-    email: function (v) {
-      if (!v.trim()) return 'Escribí tu mail.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Revisá el mail: parece incompleto.';
-    },
     telefono: function (v) {
-      if (!v.trim()) return 'Escribí tu teléfono.';
-      return v.replace(/\D/g, '').length >= 8 || 'Revisá el teléfono: con código de área, al menos 8 números.';
+      if (!v.trim()) return 'Escribí tu WhatsApp o teléfono.';
+      return v.replace(/\D/g, '').length >= 8 || 'Revisá el número: con código de área, al menos 8 números.';
+    },
+    consulta: function (v) { return v.trim().length >= 3 || 'Contanos qué necesitás.'; },
+    email: function (v) { // opcional: solo se revisa si lo completan
+      if (!v.trim()) return true;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Revisá el mail: parece incompleto.';
     }
   };
+
+  // Opción "¿Para qué lo necesitás?" (obligatoria).
+  function validarTipo() {
+    var ok = !!form.querySelector('[name="tipo_cliente"]:checked');
+    var error = document.getElementById('f-tipo-error');
+    var grupo = form.querySelector('.tipo');
+    if (ok) { grupo.removeAttribute('data-invalido'); error.textContent = ''; error.hidden = true; }
+    else { grupo.setAttribute('data-invalido', 'true'); error.textContent = 'Elegí para qué lo necesitás.'; error.hidden = false; }
+    return ok;
+  }
 
   function marcar(campo, mensaje) {
     var error = document.getElementById(campo.id + '-error');
@@ -250,7 +253,14 @@
     e.preventDefault();
     estado.hidden = true;
 
-    // Versión de prueba (construir.py --preview): no se envía nada ni se dispara el evento.
+    var primeroInvalido = validarTipo() ? null : radiosTipo[0];
+    Object.keys(reglas).forEach(function (nombre) {
+      var campo = form.elements[nombre];
+      if (campo && !validarCampo(campo) && !primeroInvalido) primeroInvalido = campo;
+    });
+    if (primeroInvalido) { primeroInvalido.focus(); return; }
+
+    // Versión de prueba (construir.py --preview): valida, pero no envía nada ni dispara el evento.
     if (form.getAttribute('data-prueba') === 'si') {
       mostrarEstado('aviso', '<strong>Esta es una versión de prueba.</strong> El formulario no envía datos. ' +
         'En el sitio publicado, la consulta llega a ventas@indartubo.com.ar.');
@@ -259,12 +269,6 @@
       return;
     }
 
-    var primeroInvalido = null;
-    Object.keys(reglas).forEach(function (nombre) {
-      var campo = form.elements[nombre];
-      if (campo && !validarCampo(campo) && !primeroInvalido) primeroInvalido = campo;
-    });
-    if (primeroInvalido) { primeroInvalido.focus(); return; }
 
     var endpoint = form.getAttribute('action');
     if (!endpoint) {
@@ -275,7 +279,8 @@
 
     var datos = new FormData(form);
     datos.append('pagina', location.pathname);
-    var producto = selectProducto && selectProducto.value ? selectProducto.value : 'Sin especificar';
+    var producto = campoProducto && campoProducto.value ? campoProducto.value : 'Sin especificar';
+    var tipo = form.querySelector('[name="tipo_cliente"]:checked').value === 'Para un proyecto' ? 'particular' : 'profesional';
 
     boton.disabled = true;
     boton.textContent = 'Enviando…';
@@ -295,10 +300,11 @@
       .then(function () {
         var nombre = form.elements.nombre.value.trim().split(' ')[0];
         form.reset();
+        if (consulta) consulta.setAttribute('placeholder', consulta.getAttribute('data-ejemplo-trabajo'));
         mostrarEstado('ok', '<strong>¡Gracias' + (nombre ? ', ' + escapar(nombre) : '') +
           '!</strong> Recibimos tu consulta. Te respondemos a la brevedad.');
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: 'indartubo_form_enviado', producto: producto });
+        window.dataLayer.push({ event: 'indartubo_form_enviado', producto: producto, tipo_cliente: tipo });
       })
       .catch(function (err) {
         console.error('Error al enviar el formulario:', err);
