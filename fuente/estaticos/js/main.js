@@ -277,8 +277,11 @@
       return;
     }
 
-    var datos = new FormData(form);
-    datos.append('pagina', location.pathname);
+    // Se manda como formulario común (application/x-www-form-urlencoded): Apps Script lo lee
+    // directo en e.parameter y el navegador no hace consulta previa (CORS simple).
+    var datos = new URLSearchParams(new FormData(form));
+    datos.append('pagina', decodeURIComponent(location.pathname));
+    datos.append('campania', new URLSearchParams(location.search).get('para') || '');
     var producto = campoProducto && campoProducto.value ? campoProducto.value : 'Sin especificar';
     var tipo = form.querySelector('[name="tipo_cliente"]:checked').value === 'Para un proyecto' ? 'particular' : 'profesional';
 
