@@ -1,9 +1,10 @@
-<!-- ÚNICO formulario de la página. Destino: form_endpoint en fuente/config.json.
+<!-- ÚNICO formulario de la página. Destino: Cliengo (form_endpoint y cliengo_* en fuente/config.json);
+     main.js arma el envío con los campos que pide Cliengo (name, phone, email, message).
      Orden (brief de SOL, 30/11/2026): primero "¿Para qué lo necesitás?" (le sirve a ventas para
      saber a quién llamar primero), después nombre, WhatsApp, qué necesita y mail opcional.
      Para sumar un campo, agregar otro bloque .campo: el envío toma todos los campos con name.
      El producto va oculto: lo pone la cabecera de cada página ("producto:"); en la home va vacío. -->
-<form class="formulario" id="formulario-presupuesto" action="{{ form_endpoint }}" method="post" novalidate tabindex="-1" aria-labelledby="presupuesto-titulo">
+<form class="formulario" id="formulario-presupuesto" action="{{ form_endpoint }}" data-cliengo-company="{{ cliengo_company_id }}" data-cliengo-website="{{ cliengo_website_id }}" method="post" novalidate tabindex="-1" aria-labelledby="presupuesto-titulo">
   <h2 class="formulario__titulo" id="presupuesto-titulo">Presupuestamos en el acto</h2>
   <p class="formulario__bajada">Te respondemos por WhatsApp o teléfono.</p>
   <div class="formulario__campos">

@@ -277,11 +277,30 @@
       return;
     }
 
-    // Se manda como formulario común (application/x-www-form-urlencoded): Apps Script lo lee
-    // directo en e.parameter y el navegador no hace consulta previa (CORS simple).
-    var datos = new URLSearchParams(new FormData(form));
-    datos.append('pagina', decodeURIComponent(location.pathname));
-    datos.append('campania', new URLSearchParams(location.search).get('para') || '');
+    // Campo trampa completado = robot: se muestra el "gracias" pero no se manda nada ni se mide.
+    if (form.elements.web && form.elements.web.value) {
+      form.reset();
+      mostrarEstado('ok', '<strong>¡Gracias!</strong> Recibimos tu consulta.');
+      return;
+    }
+
+    // Envío a Cliengo (API Siteless/contactSave), con los nombres de campo que pide Cliengo.
+    // Todo lo que no tiene campo propio en Cliengo va en el mensaje, para que el vendedor lo vea
+    // en el aviso de nuevo contacto y en la ficha. Se manda como formulario común
+    // (application/x-www-form-urlencoded).
+    var paraQue = form.querySelector('[name="tipo_cliente"]:checked').value;
+    var campania = new URLSearchParams(location.search).get('para') || '';
+    var mensaje = '[' + paraQue + ']' +
+      (campoProducto && campoProducto.value ? ' [' + campoProducto.value + ']' : '') + ' ' +
+      form.elements.consulta.value.trim() +
+      '\n\nPágina: ' + decodeURIComponent(location.pathname) + (campania ? ' · Campaña: ' + campania : '');
+    var datos = new URLSearchParams();
+    datos.set('name', form.elements.nombre.value.trim());
+    datos.set('phone', form.elements.telefono.value.trim());
+    datos.set('email', form.elements.email.value.trim());
+    datos.set('message', mensaje);
+    datos.set('ldkCompanyId', form.getAttribute('data-cliengo-company'));
+    datos.set('ldkWebsiteId', form.getAttribute('data-cliengo-website'));
     var producto = campoProducto && campoProducto.value ? campoProducto.value : 'Sin especificar';
     var tipo = form.querySelector('[name="tipo_cliente"]:checked').value === 'Para un proyecto' ? 'particular' : 'profesional';
 
@@ -292,6 +311,7 @@
 
     fetch(endpoint, { method: 'POST', body: datos, headers: { 'Accept': 'application/json' }, signal: control.signal })
       .then(function (r) {
+        // Éxito = respuesta 2xx de Cliengo (226 incluido). Cualquier otra cosa es error.
         if (!r.ok) throw new Error('HTTP ' + r.status);
         // Si el servidor responde JSON con { ok: false }, también es error.
         return r.text().then(function (t) {
